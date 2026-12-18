@@ -2,6 +2,7 @@
 config.yaml
 *.secret
 tokens.json
+pending-login.json
 probe-output/
 sportadmin-apk/
 
