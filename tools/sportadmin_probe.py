@@ -14,7 +14,9 @@ Kräver Python 3.10+ och ``pip install protobuf``.
 
 Exempel::
 
-    python tools/sportadmin_probe.py login din@epost.se
+    python tools/sportadmin_probe.py login din@epost.se          # skickar kod och frågar efter den
+    python tools/sportadmin_probe.py send-code din@epost.se      # eller i två steg:
+    python tools/sportadmin_probe.py login --code 123456
     python tools/sportadmin_probe.py probe
     python tools/sportadmin_probe.py call memberapp.web.GrpcMemberHomeService/GetHomeInit
     python tools/sportadmin_probe.py call memberapp.web.GrpcMemberActivitiesService/GetMemberAppScheduleActivities \
@@ -222,7 +224,11 @@ def load_tokens() -> dict:
     return tok
 
 
-def cmd_login(pool, args) -> None:
+PENDING_FILE = REPO_ROOT / "pending-login.json"
+
+
+def cmd_send_code(pool, args) -> None:
+    """Steg 1: be SportAdmin mejla en engångskod."""
     send = grpc_call(
         pool,
         "app.web.GrpcUserProfileService/SendOtac",
@@ -230,21 +236,34 @@ def cmd_login(pool, args) -> None:
         token=None,
     )
     print("SendOtac:", json.dumps(send, ensure_ascii=False))
-    identity_id = send.get("identityId")  # Int32Value blir ett vanligt tal i JSON
-    code = input("Ange koden från mejlet: ").strip()
-    username = str(identity_id) if identity_id else args.email
+    if not send.get("success"):
+        sys.exit("SportAdmin skickade ingen kod (se svaret ovan).")
+    PENDING_FILE.write_text(json.dumps({"email": args.email, "identityId": send.get("identityId")}))
+    print("Koden är skickad. Kör sedan: sportadmin_probe.py login --code <kod>")
+
+
+def cmd_login(pool, args) -> None:
+    """Steg 2 (eller båda i ett): byt koden mot tokens."""
+    if args.email:
+        cmd_send_code(pool, args)
+    if not PENDING_FILE.exists():
+        sys.exit("Kör först: sportadmin_probe.py send-code <e-post>")
+    pending = json.loads(PENDING_FILE.read_text())
+    code = args.code or input("Ange koden från mejlet: ").strip()
+    identity_id = pending.get("identityId")  # Int32Value blir ett vanligt tal i JSON
     tok = _post_form(
         f"{AUTHORITY}/connect/token",
         {
             "grant_type": "password",
             "client_id": CLIENT_ID,
             "scope": SCOPE,
-            "username": username,
+            "username": str(identity_id) if identity_id else pending["email"],
             "password": code,
             "otac": "1",
         },
     )
     _save_tokens(tok)
+    PENDING_FILE.unlink()
     print(f"Inloggad. Tokens sparade i {TOKENS_FILE} (scope: {tok.get('scope')})")
 
 
@@ -394,8 +413,13 @@ def main() -> None:
     parser.add_argument("--bundle", type=Path, default=DEFAULT_BUNDLE, help="sökväg till decompiled.js")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("login", help="logga in med e-post + mejlad kod")
+    p = sub.add_parser("send-code", help="steg 1: få en engångskod mejlad")
     p.add_argument("email")
+    p.set_defaults(func=cmd_send_code)
+
+    p = sub.add_parser("login", help="logga in: ange e-post för att skicka kod och fråga efter den, eller bara --code efter send-code")
+    p.add_argument("email", nargs="?")
+    p.add_argument("--code", help="koden från mejlet")
     p.set_defaults(func=cmd_login)
 
     p = sub.add_parser("call", help="anropa en RPC, t.ex. memberapp.web.GrpcMemberHomeService/GetHomeInit")
