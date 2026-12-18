@@ -46,5 +46,49 @@
         "name": "Obesvarade kallelser"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SportAdmin-inställningar",
+        "data": {
+          "allow_answer": "Tillåt att svara på kallelser från Home Assistant"
+        },
+        "data_description": {
+          "allow_answer": "När det är på kan åtgärden sportadmin.answer_calling tacka ja eller nej till kallelser åt dig."
+        }
+      }
+    }
+  },
+  "services": {
+    "answer_calling": {
+      "name": "Svara på kallelse",
+      "description": "Tacka ja eller nej till en kallelse. Kräver att inställningen är på.",
+      "fields": {
+        "activity_id": {
+          "name": "Aktivitets-ID",
+          "description": "Attributet activity_id från sensorn Nästa aktivitet eller Obesvarade kallelser."
+        },
+        "attending": {
+          "name": "Kommer",
+          "description": "På för ja, av för nej."
+        },
+        "comment": {
+          "name": "Kommentar",
+          "description": "Valfri kommentar till ledarna."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "answer_disabled": {
+      "message": "Svar på kallelser är avstängt. Slå på det i integrationens inställningar."
+    },
+    "answer_failed": {
+      "message": "SportAdmin nekade svaret: {error}"
+    },
+    "calling_not_found": {
+      "message": "Ingen kallelse hittades för aktivitet {activity_id}."
+    }
   }
 }

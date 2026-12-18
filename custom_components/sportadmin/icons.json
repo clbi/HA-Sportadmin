@@ -1,0 +1,7 @@
+{
+  "services": {
+    "answer_calling": {
+      "service": "mdi:account-check"
+    }
+  }
+}
