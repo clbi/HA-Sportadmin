@@ -46,5 +46,49 @@
         "name": "Unanswered callings"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SportAdmin options",
+        "data": {
+          "allow_answer": "Allow answering callings from Home Assistant"
+        },
+        "data_description": {
+          "allow_answer": "When on, the sportadmin.answer_calling action can accept or decline callings on your behalf."
+        }
+      }
+    }
+  },
+  "services": {
+    "answer_calling": {
+      "name": "Answer calling",
+      "description": "Accept or decline a calling. Requires the option to be turned on.",
+      "fields": {
+        "activity_id": {
+          "name": "Activity ID",
+          "description": "The activity_id attribute from the Next activity or Unanswered callings sensor."
+        },
+        "attending": {
+          "name": "Attending",
+          "description": "On to accept, off to decline."
+        },
+        "comment": {
+          "name": "Comment",
+          "description": "Optional comment to the leaders."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "answer_disabled": {
+      "message": "Answering callings is turned off. Turn it on in the SportAdmin integration options."
+    },
+    "answer_failed": {
+      "message": "SportAdmin rejected the answer: {error}"
+    },
+    "calling_not_found": {
+      "message": "No calling found for activity {activity_id}."
+    }
   }
 }

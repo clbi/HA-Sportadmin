@@ -21,6 +21,19 @@ En enhet per barn med:
 
 Data hämtas var 15:e minut, en vecka bakåt och 60 dagar framåt.
 
+## Svara på kallelser
+
+Avstängt som standard. Slå på "Tillåt att svara på kallelser" under integrationens
+Konfigurera. Då kan åtgärden `sportadmin.answer_calling` användas, t.ex. i en automation:
+
+```yaml
+action: sportadmin.answer_calling
+data:
+  activity_id: "{{ state_attr('sensor.BARN_nasta_aktivitet', 'activity_id') }}"
+  attending: true
+  comment: ""
+```
+
 ## Utforska API:t (steg 1)
 
 Kräver Python 3.10+, `pip install protobuf` och den dekompilerade appen i

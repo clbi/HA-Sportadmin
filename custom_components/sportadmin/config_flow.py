@@ -7,12 +7,18 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.core import callback
 from homeassistant.const import CONF_EMAIL
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SportAdminAuthError, SportAdminClient, SportAdminError
-from .const import CONF_IDENTITY_ID, CONF_TOKENS, DOMAIN
+from .const import CONF_ALLOW_ANSWER, CONF_IDENTITY_ID, CONF_TOKENS, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,6 +27,11 @@ CONF_CODE = "code"
 
 class SportAdminConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> "SportAdminOptionsFlow":
+        return SportAdminOptionsFlow()
 
     def __init__(self) -> None:
         self._email: str | None = None
@@ -104,4 +115,17 @@ class SportAdminConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             description_placeholders={"email": self._email or ""},
             errors=errors,
+        )
+
+
+class SportAdminOptionsFlow(OptionsFlowWithReload):
+    """Lets the user turn answering callings from Home Assistant on or off."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        current = self.config_entry.options.get(CONF_ALLOW_ANSWER, False)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({vol.Required(CONF_ALLOW_ANSWER, default=current): bool}),
         )
