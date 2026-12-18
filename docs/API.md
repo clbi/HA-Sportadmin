@@ -1,0 +1,66 @@
+# SportAdmins API (som appen använder)
+
+Utläst ur SportAdmin-appen v5.0.5 (`com.leaderappbeta.com`). Det här ersätter
+antagandet i den tidigare specen att API:t är REST: **appen pratar gRPC-web
+(protobuf) via ConnectRPC**. Sökvägarna som `/activities` och `/calling/send`
+var appens egna skärmar, inte API-anrop.
+
+Status: utläst ur koden, inte verifierat mot servern förrän `tools/sportadmin_probe.py`
+har körts mot ett riktigt konto.
+
+## Inloggning utan webbläsare
+
+Appen har ett eget inloggningsflöde med engångskod (`loginWithOtac`) som inte
+kräver webbläsare eller redirect-URI. Det gör en vanlig inställningsguide i Home
+Assistant möjlig: e-post, sedan kod.
+
+1. Begär kod (ingen token behövs):
+   `POST https://appweb.sportadmin.se/app.web.GrpcUserProfileService/SendOtac`
+   med `identity.services.SendOtacRequest { email, purpose: OPU_Login }`.
+   Svaret har `identityId` (Int32Value).
+2. Byt kod mot token:
+   `POST https://identity.sportadmin.se/connect/token`, urlencoded:
+   ```
+   grant_type=password
+   client_id=Sa.App.Mobile
+   scope=openid profile email offline_access Sa.App.API
+   username=<identityId, annars e-post>
+   password=<koden från mejlet>
+   otac=1
+   ```
+3. Förnya med `grant_type=refresh_token` som tidigare. Spara alltid den nya refresh-token.
+
+## Transport
+
+- `POST {värd}/{paket.Tjänst}/{Metod}`
+- `Content-Type: application/grpc-web+proto`, `X-Grpc-Web: 1`
+- Kropp: 1 byte flagga (0) + 4 byte längd (big endian) + protobuf-meddelandet
+- `Authorization: Bearer <access_token>`
+- Appen kan även skicka `sa_rid` (realm), `sa_gid` (grupp), `sa_uid` (användare),
+  `sa_msp` (valda medlemsprofiler) och `x-correlationid`. Vilka som krävs är inte verifierat.
+
+| paket | värd |
+|---|---|
+| `app.web` (ledarappen, inloggning) | `https://appweb.sportadmin.se` |
+| `memberapp.web` (förälder/medlem) | `https://memberappweb.sportadmin.se` |
+
+## Anrop som integrationen troligen behöver (`memberapp.web`)
+
+| Behov | RPC |
+|---|---|
+| Barnen (profiler) | `GrpcMemberUserProfileService/GetUserProfiles` |
+| Startsidan | `GrpcMemberHomeService/GetHomeInit` |
+| Aktiviteter i ett datumintervall | `GrpcMemberActivitiesService/GetMemberAppScheduleActivities` (`startDate`, `endDate`) |
+| Kommande aktiviteter med kallelser | `GrpcMemberActivitiesService/GetMemberAppHomeActivities` (`getFutureActivities`, `loadCalling`) |
+| Detaljer om en aktivitet | `GrpcMemberActivitiesService/GetMemberAppActivityInformation` |
+| En kallelse | `GrpcMemberCallingsService/GetActivityCalling` (`legacyActivityId`, `areaId`, `groupId`) |
+| Svara på kallelse | `GrpcMemberActivitiesService/UpdateMemberUserCalling` (`userId`, `callingId`, `callingStatus`, `activityId`, `areaId`, `comment`) |
+| Kalenderprenumeration (iCal?) | `GrpcMemberCalendarService/CreateMemberCalendarSubscription`, `ListMyCalendarSubscriptions` |
+
+Alla 101 metoder listas med `python tools/sportadmin_probe.py methods memberapp.web`.
+
+## Schemana
+
+Protobuf-schemana ligger inbäddade i appen som serialiserade `FileDescriptorProto`
+(protobuf-es). Verktyget läser dem ur din lokala `sportadmin-apk/decompiled.js`,
+så de checkas inte in här än.

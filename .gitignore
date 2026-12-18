@@ -1,0 +1,11 @@
+# SportAdmin integration – aldrig committa riktiga värden
+config.yaml
+*.secret
+tokens.json
+probe-output/
+sportadmin-apk/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
