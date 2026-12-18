@@ -62,7 +62,7 @@ HOSTS = {
 # Sa.App.Mobile är bara webbläsarklienten och får inte använda grant_type=password.
 CLIENT_ID = "Sa.App.Maui"
 RESOURCE = "Sa.App.API"
-SCOPE = "profile offline_access email"
+SCOPE = f"profile offline_access email {RESOURCE}"  # som appens scopeFor()
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BUNDLE = REPO_ROOT / "sportadmin-apk" / "decompiled.js"
