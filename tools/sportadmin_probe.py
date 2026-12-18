@@ -58,8 +58,11 @@ HOSTS = {
     "app.web": "https://appweb.sportadmin.se",
     "memberapp.web": "https://memberappweb.sportadmin.se",
 }
-CLIENT_ID = "Sa.App.Mobile"
-SCOPE = "openid profile email offline_access Sa.App.API"
+# Appens egna inloggning (lösenord/engångskod) använder den "native" klienten.
+# Sa.App.Mobile är bara webbläsarklienten och får inte använda grant_type=password.
+CLIENT_ID = "Sa.App.Maui"
+RESOURCE = "Sa.App.API"
+SCOPE = "profile offline_access email"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BUNDLE = REPO_ROOT / "sportadmin-apk" / "decompiled.js"
@@ -256,6 +259,7 @@ def cmd_login(pool, args) -> None:
         {
             "grant_type": "password",
             "client_id": CLIENT_ID,
+            "resource": RESOURCE,
             "scope": SCOPE,
             "username": str(identity_id) if identity_id else pending["email"],
             "password": code,
