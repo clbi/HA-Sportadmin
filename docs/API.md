@@ -24,12 +24,14 @@ Assistant möjlig: e-post, sedan kod.
    grant_type=password
    client_id=Sa.App.Maui
    resource=Sa.App.API
-   scope=profile offline_access email
+   scope=profile offline_access email Sa.App.API
    username=<identityId, annars e-post>
    password=<koden från mejlet>
    otac=1
    ```
 3. Förnya med `grant_type=refresh_token` och samma `client_id`. Spara alltid den nya refresh-token.
+
+Utan `Sa.App.API` i scope saknar access-token audience och API:t svarar 401 (verifierat).
 
 Appen har tre OIDC-konstanter: `OIDC_CLIENT_ID = Sa.App.Maui` (egen inloggning),
 `OIDC_RESOURCE = Sa.App.API` och `OIDC_BROWSER_CLIENT_ID = Sa.App.Mobile`
