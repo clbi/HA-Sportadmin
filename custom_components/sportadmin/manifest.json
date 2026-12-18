@@ -1,0 +1,12 @@
+{
+  "domain": "sportadmin",
+  "name": "SportAdmin",
+  "codeowners": ["@clbi"],
+  "config_flow": true,
+  "documentation": "https://github.com/clbi/HA-Sportadmin",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/clbi/HA-Sportadmin/issues",
+  "requirements": ["protobuf>=4.25"],
+  "version": "0.1.0"
+}

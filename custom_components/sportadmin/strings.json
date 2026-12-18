@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SportAdmin",
+        "description": "Enter the email address you use to sign in to SportAdmin. SportAdmin will email you a one-time code.",
+        "data": {
+          "email": "Email"
+        }
+      },
+      "code": {
+        "title": "Enter code",
+        "description": "SportAdmin has emailed a code to {email}.",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Your SportAdmin sign-in for {email} has expired. Submit to get a new code by email."
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach SportAdmin.",
+      "send_code_failed": "SportAdmin did not send a code. Check the email address.",
+      "too_many_attempts": "Too many attempts. Wait a while and try again.",
+      "invalid_code": "The code is wrong or has expired."
+    },
+    "abort": {
+      "already_configured": "This account is already set up.",
+      "reauth_successful": "Signed in again.",
+      "no_profiles": "No children were found on this SportAdmin account."
+    }
+  },
+  "entity": {
+    "calendar": {
+      "activities": {
+        "name": "Activities"
+      }
+    },
+    "sensor": {
+      "next_activity": {
+        "name": "Next activity"
+      },
+      "unanswered_callings": {
+        "name": "Unanswered callings"
+      }
+    }
+  }
+}
