@@ -22,13 +22,19 @@ Assistant möjlig: e-post, sedan kod.
    `POST https://identity.sportadmin.se/connect/token`, urlencoded:
    ```
    grant_type=password
-   client_id=Sa.App.Mobile
-   scope=openid profile email offline_access Sa.App.API
+   client_id=Sa.App.Maui
+   resource=Sa.App.API
+   scope=profile offline_access email
    username=<identityId, annars e-post>
    password=<koden från mejlet>
    otac=1
    ```
-3. Förnya med `grant_type=refresh_token` som tidigare. Spara alltid den nya refresh-token.
+3. Förnya med `grant_type=refresh_token` och samma `client_id`. Spara alltid den nya refresh-token.
+
+Appen har tre OIDC-konstanter: `OIDC_CLIENT_ID = Sa.App.Maui` (egen inloggning),
+`OIDC_RESOURCE = Sa.App.API` och `OIDC_BROWSER_CLIENT_ID = Sa.App.Mobile`
+(webbläsarflödet med PKCE). `Sa.App.Mobile` nekas `grant_type=password`
+(`unauthorized_client`), verifierat 2026-12-18.
 
 ## Transport
 
