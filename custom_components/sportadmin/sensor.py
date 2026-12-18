@@ -9,6 +9,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import SportAdminConfigEntry
 from .entity import SportAdminEntity
 
+# Upcoming activities listed on the next-activity sensor, for dashboards that
+# merge them with other calendars. Kept short so the recorder stores them.
+UPCOMING_LIMIT = 10
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -54,6 +58,18 @@ class NextActivitySensor(SportAdminEntity, SensorEntity):
             "calling_status": a.calling_status if a.has_calling else None,
             "answer_by": a.last_confirmation,
             "activity_id": a.activity_id,
+            "upcoming": [
+                {
+                    "activity_id": u.activity_id,
+                    "name": u.name or u.activity_type,
+                    "type": u.activity_type,
+                    "start": u.start.isoformat() if u.start else None,
+                    "end": u.end.isoformat() if u.end else None,
+                    "location": u.location or None,
+                    "calling_status": u.calling_status if u.has_calling else None,
+                }
+                for u in self.child.upcoming[:UPCOMING_LIMIT]
+            ],
         }
 
 

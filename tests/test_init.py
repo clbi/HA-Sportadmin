@@ -65,6 +65,7 @@ async def test_setup_creates_entities(hass: HomeAssistant, profile) -> None:
     assert unanswered.state == "1"
     nxt = hass.states.get("sensor.kim_test_next_activity")
     assert nxt.attributes["calling_status"] == "Accepted"
+    assert [u["activity_id"] for u in nxt.attributes["upcoming"]] == [a.activity_id for a in schedule]
     cal = hass.states.get("calendar.kim_test_activities")
     assert cal is not None
     assert cal.attributes["location"] == "Hallen"
