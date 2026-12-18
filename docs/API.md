@@ -5,8 +5,25 @@ antagandet i den tidigare specen att API:t är REST: **appen pratar gRPC-web
 (protobuf) via ConnectRPC**. Sökvägarna som `/activities` och `/calling/send`
 var appens egna skärmar, inte API-anrop.
 
-Status: utläst ur koden, inte verifierat mot servern förrän `tools/sportadmin_probe.py`
-har körts mot ett riktigt konto.
+Status: verifierat mot ett riktigt föräldrakonto 2026-12-18 (inloggning,
+`GetUserProfiles`, `GetHomeInit`, `GetMemberAppScheduleActivities`,
+`ListMyCalendarSubscriptions`). `GetMemberAppHomeActivities` ger grpc-status 2
+med de fält verktyget skickar och är inte utrett.
+
+## Verifierade svar
+
+- `GetUserProfiles` → `profiles[]` med bl.a. `Id`, `identityId`, `legacyUserId`,
+  `firstName`, `lastName`, `areaId`, `areaName`, `groupId`, `groupName`, `teamId`,
+  `isSelected`. `userId` i aktiviteter och i `sa_msp` är `legacyUserId`.
+- Aktivitet (`MemberActivityGrpcModel`): `activityId`, `legacyActivityId`, `areaId`,
+  `groupId`, `userId`, `name`, `activityType` (t.ex. `ActivityTypeCategory_Training`),
+  `from`, `to`, `gatherAt`, `lastConfirmationDate` (UTC), `locationName`, `description`,
+  `attending`, samt vid kallelse `hasCalling`, `callingId`, `callingStatus`
+  (t.ex. `Accepted`), `callingComment`, `legacyUserCallingId`.
+- Fält med standardvärde utelämnas i svaren, så alla fält måste behandlas som valfria.
+- `GetHomeInit` ger kommande aktiviteter med kallelser (inkl. `callingIndentifier`,
+  `preReportingEnabled`); `GetMemberAppScheduleActivities` ger alla gruppens
+  aktiviteter i datumintervallet och fyller i `attending`.
 
 ## Inloggning utan webbläsare
 
