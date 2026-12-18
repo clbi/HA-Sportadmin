@@ -44,8 +44,11 @@ Appen har tre OIDC-konstanter: `OIDC_CLIENT_ID = Sa.App.Maui` (egen inloggning),
 - `Content-Type: application/grpc-web+proto`, `X-Grpc-Web: 1`
 - Kropp: 1 byte flagga (0) + 4 byte längd (big endian) + protobuf-meddelandet
 - `Authorization: Bearer <access_token>`
-- Appen kan även skicka `sa_rid` (realm), `sa_gid` (grupp), `sa_uid` (användare),
-  `sa_msp` (valda medlemsprofiler) och `x-correlationid`. Vilka som krävs är inte verifierat.
+- Medlems-API:t kräver `sa_msp` med de valda profilerna, annars svarar det
+  grpc-status 7 "Permissions incorrect" (verifierat för aktiviteter och startsidan).
+  Format enligt appens `memberPermStr`: `{areaId}_{userId}_{groupId}_{teamId}_{True|False}`
+  per profil, joinade med `-`. Profilerna kommer från `GetUserProfiles`, som fungerar utan `sa_msp`.
+- `sa_rid`, `sa_gid` och `sa_uid` används bara av ledarappen.
 
 | paket | värd |
 |---|---|

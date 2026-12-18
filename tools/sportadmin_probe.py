@@ -377,13 +377,27 @@ def _files_in_package(pool, package: str):
             pass
 
 
+def member_profiles_header(profiles: list[dict], user_field: str = "legacyUserId") -> str:
+    """Bygg sa_msp som appens memberPermStr: areaId_userId_groupId_teamId_True/False, joinat med '-'."""
+    parts = []
+    for p in profiles:
+        selected = "True" if p.get("isSelected") else "False"
+        parts.append(f"{p.get('areaId')}_{p.get(user_field)}_{p.get('groupId')}_{p.get('teamId') or ''}_{selected}")
+    return "-".join(parts)
+
+
 def cmd_probe(pool, args) -> None:
     """Kör de anrop integrationen troligen behöver och spara svaren lokalt."""
     tok = load_tokens()
     extra = _headers_from_args(args.header)
+    profiles = grpc_call(
+        pool, "memberapp.web.GrpcMemberUserProfileService/GetUserProfiles", {}, tok["access_token"], extra
+    ).get("profiles", [])
+    if "sa_msp" not in extra and profiles:
+        extra["sa_msp"] = member_profiles_header(profiles, args.user_field)
+        print(f"sa_msp = {extra['sa_msp']}")
     now = datetime.now(timezone.utc)
     calls = [
-        ("memberapp.web.GrpcMemberUserProfileService/GetUserProfiles", {}),
         ("memberapp.web.GrpcMemberHomeService/GetHomeInit", {}),
         (
             "memberapp.web.GrpcMemberActivitiesService/GetMemberAppScheduleActivities",
@@ -408,7 +422,7 @@ def cmd_probe(pool, args) -> None:
             print(f"   FEL: {err}")
             continue
         path = out_dir / (method.split("/")[-1] + ".json")
-        path.write_text(json.dumps(result, indent=2, ensure_ascii=False))
+        path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"   OK, {len(json.dumps(result))} tecken -> {path.relative_to(REPO_ROOT)}")
 
 
@@ -434,6 +448,11 @@ def main() -> None:
 
     p = sub.add_parser("probe", help="kör de viktigaste anropen och spara svaren i probe-output/")
     p.add_argument("--header", action="append")
+    p.add_argument(
+        "--user-field",
+        default="legacyUserId",
+        help="profilfält som används som userId i sa_msp (legacyUserId eller Id)",
+    )
     p.set_defaults(func=cmd_probe)
 
     p = sub.add_parser("methods", help="lista alla RPC:er")
